@@ -3,8 +3,6 @@ package com.example.weatherapp.controller;
 import com.example.weatherapp.entity.FavoriteLocation;
 import com.example.weatherapp.repository.FavoriteLocationRepository;
 
-import lombok.RequiredArgsConstructor;
-
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -13,10 +11,13 @@ import java.util.List;
 @CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/api/favorites")
-@RequiredArgsConstructor
 public class FavoriteLocationController {
 
     private final FavoriteLocationRepository repository;
+
+    public FavoriteLocationController(FavoriteLocationRepository repository) {
+        this.repository = repository;
+    }
 
     // CREATE
     @PostMapping
@@ -42,11 +43,12 @@ public class FavoriteLocationController {
     @PutMapping("/{id}")
     public ResponseEntity<FavoriteLocation> updateFavorite(
             @PathVariable Long id, @RequestBody FavoriteLocation updatedLocation) {
+
         return repository.findById(id)
-                .map(fav -> {
-                    fav.setName(updatedLocation.getName());
-                    fav.setCity(updatedLocation.getCity()); // make sure you update all needed fields
-                    return ResponseEntity.ok(repository.save(fav));
+                .map(existing -> {
+                    existing.setName(updatedLocation.getName());
+                    existing.setCity(updatedLocation.getCity());
+                    return ResponseEntity.ok(repository.save(existing));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -57,8 +59,7 @@ public class FavoriteLocationController {
         if (repository.existsById(id)) {
             repository.deleteById(id);
             return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
         }
+        return ResponseEntity.notFound().build();
     }
 }
